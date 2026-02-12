@@ -128,7 +128,12 @@ It prints contract addresses in terminal output.
 Create `frontend/.env`:
 ```bash
 VITE_PLATFORM_ADDRESS=0xYourRealEstatePlatformAddress
+VITE_TARGET_CHAIN_ID=11155111
 ```
+
+`VITE_TARGET_CHAIN_ID` can be:
+- `11155111` for Sepolia (default)
+- `31337` for local Hardhat node
 
 ### 2) Start Vite app
 ```bash
@@ -140,7 +145,7 @@ Open the shown localhost URL.
 
 ## Frontend Features
 - MetaMask connect + account display
-- Sepolia network guard + one-click switch
+- Supported network guard (Sepolia + local Hardhat) + one-click switch to target chain
 - ETH + REW balances
 - Listing creation with live on-chain price preview
 - Marketplace with class/status filters
@@ -160,3 +165,14 @@ Then in another terminal:
 ```bash
 npx hardhat run scripts/demo_flow.js --network localhost
 ```
+
+For local frontend + MetaMask:
+1. Set `frontend/.env`:
+```bash
+VITE_PLATFORM_ADDRESS=0x... # local deployed RealEstatePlatform
+VITE_TARGET_CHAIN_ID=31337
+```
+2. Add MetaMask network:
+   - RPC URL: `http://127.0.0.1:8545`
+   - Chain ID: `31337`
+3. Import one of Hardhat test accounts from the node output into MetaMask.

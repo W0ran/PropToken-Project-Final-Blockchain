@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ethers } from "ethers";
 import { ERC20_ABI, PLATFORM_ABI } from "../abi";
-import { PLATFORM_ADDRESS, SEPOLIA_CHAIN_ID, SEPOLIA_PARAMS } from "../config";
+import { PLATFORM_ADDRESS, SUPPORTED_CHAIN_IDS, TARGET_CHAIN_ID, TARGET_CHAIN_PARAMS } from "../config";
 import { getStatusLabel, parseContractError } from "../utils";
 
 const DappContext = createContext(null);
@@ -55,7 +55,7 @@ export function DappProvider({ children }) {
 
   const hasMetaMask = typeof window !== "undefined" && Boolean(window.ethereum);
   const isConnected = Boolean(address);
-  const isWrongNetwork = Boolean(chainId) && chainId !== SEPOLIA_CHAIN_ID;
+  const isWrongNetwork = Boolean(chainId) && !SUPPORTED_CHAIN_IDS.includes(chainId);
   const isPlatformAddressValid =
     Boolean(platformAddress) &&
     ethers.isAddress(platformAddress) &&
@@ -106,7 +106,7 @@ export function DappProvider({ children }) {
     [hasMetaMask]
   );
 
-  const switchToSepolia = useCallback(async () => {
+  const switchToTargetNetwork = useCallback(async () => {
     if (!hasMetaMask) {
       setGlobalError("MetaMask is not installed.");
       return;
@@ -115,13 +115,13 @@ export function DappProvider({ children }) {
     try {
       await window.ethereum.request({
         method: "wallet_switchEthereumChain",
-        params: [{ chainId: SEPOLIA_PARAMS.chainId }]
+        params: [{ chainId: TARGET_CHAIN_PARAMS.chainId }]
       });
     } catch (error) {
       if (error?.code === 4902) {
         await window.ethereum.request({
           method: "wallet_addEthereumChain",
-          params: [SEPOLIA_PARAMS]
+          params: [TARGET_CHAIN_PARAMS]
         });
       } else {
         setGlobalError(parseContractError(error));
@@ -428,6 +428,7 @@ export function DappProvider({ children }) {
       signer,
       address,
       chainId,
+      targetChainId: TARGET_CHAIN_ID,
       platformAddress,
       setPlatformAddress,
       isPlatformAddressValid,
@@ -449,7 +450,7 @@ export function DappProvider({ children }) {
       setGlobalError,
       setTxStatus,
       connectWallet,
-      switchToSepolia,
+      switchToTargetNetwork,
       refreshAll,
       createListing,
       verifyAndTokenize,
@@ -492,7 +493,8 @@ export function DappProvider({ children }) {
       setPlatformAddress,
       setTxStatus,
       signer,
-      switchToSepolia,
+      switchToTargetNetwork,
+      TARGET_CHAIN_ID,
       txStatus,
       updatePriceRate,
       updateRewardRate,

@@ -2,21 +2,23 @@ import React from "react";
 import Navbar from "./Navbar";
 import TxStatus from "./TxStatus";
 import { useDapp } from "../context/DappContext";
-import { SEPOLIA_CHAIN_ID } from "../config";
+import { SEPOLIA_CHAIN_ID, CHAIN_LABELS } from "../config";
 import { getExplorerAddressLink } from "../utils";
 
 export default function Layout({ children }) {
   const {
     chainId,
+    targetChainId,
     globalError,
     isWrongNetwork,
     platformAddress,
     setPlatformAddress,
     isPlatformAddressValid,
     rewardTokenAddress,
-    switchToSepolia
+    switchToTargetNetwork
   } = useDapp();
   const rewardExplorerUrl = getExplorerAddressLink(chainId || SEPOLIA_CHAIN_ID, rewardTokenAddress);
+  const targetChainName = CHAIN_LABELS[targetChainId] || `Chain ${targetChainId}`;
 
   return (
     <div className="page">
@@ -28,9 +30,9 @@ export default function Layout({ children }) {
       <div className="layout-stack">
         {isWrongNetwork ? (
           <div className="banner banner--warning">
-            Wrong network detected (current chain ID: {chainId}). Switch to Sepolia ({SEPOLIA_CHAIN_ID}) to
-            use the app.
-            <button className="btn btn--tiny" onClick={switchToSepolia}>
+            Wrong network detected (current chain ID: {chainId}). Switch to {targetChainName} ({targetChainId})
+            to use the app.
+            <button className="btn btn--tiny" onClick={switchToTargetNetwork}>
               Switch Network
             </button>
           </div>
